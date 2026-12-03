@@ -126,17 +126,38 @@ await dbContext.Database.MigrateAsync();
     var userManager = scope.ServiceProvider
         .GetRequiredService<UserManager<ApplicationUser>>();
 
-    var email = "admin@gmail.com";
+    var adminEmail = "admin@gmail.com";
+    var adminPassword = "Admin@123";
 
-    var user = await userManager.FindByEmailAsync(email);
+    var user = await userManager.FindByEmailAsync(adminEmail);
 
-    if (user != null)
+    if (user == null)
     {
-        if (!await userManager.IsInRoleAsync(user, "Admin"))
+        user = new ApplicationUser
         {
-            await userManager.AddToRoleAsync(user, "Admin");
+            UserName = adminEmail,
+            Email = adminEmail,
+            EmailConfirmed = true
+        };
+
+        var result = await userManager.CreateAsync(
+            user,
+            adminPassword);
+
+        if (!result.Succeeded)
+        {
+            foreach (var error in result.Errors)
+            {
+                Console.WriteLine(error.Description);
+            }
         }
     }
+
+    if (!await userManager.IsInRoleAsync(user, "Admin"))
+    {
+        await userManager.AddToRoleAsync(user, "Admin");
+    }
+
 }
 
 
