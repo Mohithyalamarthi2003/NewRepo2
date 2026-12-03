@@ -1,6 +1,5 @@
 ﻿
 using Ecommerce.Data;
-using Ecommerce.Migrations;
 using Ecommerce.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -9,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Ecommerce.Controllers
 {
-    
+
     public class AddToCartController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -112,7 +111,7 @@ namespace Ecommerce.Controllers
         [Authorize]
         [HttpPost]
 
-        public async Task <IActionResult> Remove(int id)
+        public async Task<IActionResult> Remove(int id)
         {
 
             var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
@@ -124,21 +123,21 @@ namespace Ecommerce.Controllers
 
             var cartitem = _context.CartItems.FirstOrDefault(c => c.Id == id && c.UserId == userId);
 
-            if (cartitem==null)
+            if (cartitem == null)
             {
                 return NotFound();
             }
             _context.CartItems.Remove(cartitem);
-             await  _context.SaveChangesAsync();
-             return RedirectToAction("ViewCart","AddToCart");
+            await _context.SaveChangesAsync();
+            return RedirectToAction("ViewCart", "AddToCart");
         }
 
         [Authorize]
         [HttpPost]
-        public async Task <IActionResult> Update(CartView model,int id)
+        public async Task<IActionResult> Update(CartView model, int id)
         {
             var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
-            if (userId==null)
+            if (userId == null)
             {
                 return NotFound();
             }
@@ -157,7 +156,7 @@ namespace Ecommerce.Controllers
             }
 
             var product = await _context.Products.FindAsync(cartitem.ProductId);
-           
+
             if (model.Quantity > product.AvailableQuantity)
             {
                 return BadRequest("Quantity exceeds available stock.");
@@ -167,7 +166,7 @@ namespace Ecommerce.Controllers
 
             await _context.SaveChangesAsync();
 
-            return RedirectToAction("ViewCart","AddToCart");
+            return RedirectToAction("ViewCart", "AddToCart");
         }
 
     }
