@@ -1,10 +1,12 @@
-﻿using Ecommerce.Data;
+﻿using CloudinaryDotNet;
+using CloudinaryDotNet.Actions;
+using Ecommerce.Data;
+using Ecommerce.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore; 
-using Ecommerce.Models;
 using Microsoft.Identity.Client;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Authorization;
 
 namespace Ecommerce.Controllers
 {
@@ -35,42 +37,72 @@ namespace Ecommerce.Controllers
                 return View(product);
             }
 
-            if (product.Image != null && product.Image.Length > 0)
+            //if (product.Image != null && product.Image.Length > 0)
+            //{
+            //    // Folder inside wwwroot
+            //    var uploadsFolder = Path.Combine(_env.WebRootPath, "images", "products");
+
+            //    // Create folder if it doesn't exist
+            //    if (!Directory.Exists(uploadsFolder))
+            //    {
+            //        Directory.CreateDirectory(uploadsFolder);
+            //    }
+
+            //    // Unique file name to avoid collisions
+            //    var uniqueFileName = Guid.NewGuid().ToString() + Path.GetExtension(product.Image.FileName);
+
+            //    // Full physical path
+            //    var filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+            //    // Copy file to wwwroot
+            //    using (var stream = new FileStream(filePath, FileMode.Create))
+            //    {
+            //        await product.Image.CopyToAsync(stream);
+            //    }
+
+            //    // Store relative URL in DB (this is what the browser will use)
+            //    product.ImageUrl = "/images/products/" + uniqueFileName;
+            //}
+
+            //uploading the file to cloudinary and getting the url of the image
+
+            var account = new CloudinaryDotNet.Account(
+                "ukt5aufl", // Cloud name
+                "148152593969165", // API key
+                "Q55w4J1g8x9qNtEgSbUIMthV-1I" // API secret
+            );
+            var cloudinary = new CloudinaryDotNet.Cloudinary(account);
+            var uploadParams = new ImageUploadParams
             {
-                // Folder inside wwwroot
-                var uploadsFolder = Path.Combine(_env.WebRootPath, "images", "products");
+                File = new FileDescription(
+        product.Image.FileName,
+        product.Image.OpenReadStream())
+            };
 
-                // Create folder if it doesn't exist
-                if (!Directory.Exists(uploadsFolder))
-                {
-                    Directory.CreateDirectory(uploadsFolder);
-                }
+            //if (product.Image != null)
+            //{
+            //    var uploadParams = new ImageUploadParams
+            //    {
+            //        File = new FileDescription(
+            //            product.Image.FileName,
+            //            product.Image.OpenReadStream())
+            //    };
+            //}
 
-                // Unique file name to avoid collisions
-                var uniqueFileName = Guid.NewGuid().ToString() + Path.GetExtension(product.Image.FileName);
+                var uploadResult =
+                await cloudinary.UploadAsync(uploadParams);
 
-                // Full physical path
-                var filePath = Path.Combine(uploadsFolder, uniqueFileName);
+                product.ImageUrl = uploadResult.SecureUrl.ToString();
 
-                // Copy file to wwwroot
-                using (var stream = new FileStream(filePath, FileMode.Create))
-                {
-                    await product.Image.CopyToAsync(stream);
-                }
+                var productitem = await _context.Products.AddAsync(product);
 
-                // Store relative URL in DB (this is what the browser will use)
-                product.ImageUrl = "/images/products/" + uniqueFileName;
+                await _context.SaveChangesAsync();
+
+                return RedirectToAction("Index");
+
             }
 
-            var productitem = await _context.Products.AddAsync(product);
-
-            await _context.SaveChangesAsync();
-
-            return RedirectToAction("Index");
-
-
-
-        }
+        
 
         [HttpGet]
         public async Task<IActionResult> Index()
@@ -127,24 +159,29 @@ namespace Ecommerce.Controllers
 
             if (Image != null && Image.Length > 0)
             {
-                var uploadsFolder = Path.Combine(_env.WebRootPath, "images", "products");
-
-                if (!Directory.Exists(uploadsFolder))
+                if (Image != null && Image.Length > 0)
                 {
-                    Directory.CreateDirectory(uploadsFolder);
+                    var account = new CloudinaryDotNet.Account(
+                        "ukt5aufl", // Cloud name
+                "148152593969165", // API key
+                "Q55w4J1g8x9qNtEgSbUIMthV-1I" // API secret
+                    );
+
+                    var cloudinary = new CloudinaryDotNet.Cloudinary(account);
+
+                    var uploadParams = new ImageUploadParams
+                    {
+                        File = new FileDescription(
+                            Image.FileName,
+                            Image.OpenReadStream())
+                    };
+
+                    var uploadResult =
+                        await cloudinary.UploadAsync(uploadParams);
+
+                    existingProduct.ImageUrl =
+                        uploadResult.SecureUrl.ToString();
                 }
-
-                var uniqueFileName = Guid.NewGuid().ToString()
-                                     + Path.GetExtension(Image.FileName);
-
-                var filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
-                using (var stream = new FileStream(filePath, FileMode.Create))
-                {
-                    await Image.CopyToAsync(stream);
-                }
-
-                existingProduct.ImageUrl = "/images/products/" + uniqueFileName;
             }
 
             await _context.SaveChangesAsync();
