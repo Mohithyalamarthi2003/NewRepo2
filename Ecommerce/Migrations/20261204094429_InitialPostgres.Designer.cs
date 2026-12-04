@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Ecommerce.Migrations;
 
 [DbContext(typeof(ApplicationDbContext))]
-[Migration("20261204082018_InitialPostgres")]
-partial class _20261204082018_InitialPostgres
+[Migration("20261204094429_InitialPostgres")]
+partial class _20261204094429_InitialPostgres
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)

@@ -40,7 +40,7 @@
                     @foreach (var item in Model)
                     {
                         var product = item.Product;
-                        var lineTotal = (product?.Price ?? 0) * item.Quantity;
+                       var lineTotal = (product?.Price ?? 0) * item.Quantity;
 
                         <tr>
                             <td>
@@ -62,9 +62,9 @@
                                 </div>
                             </td>
 
-                            <td class="text-center fw-semibold">
-                                @((product?.Price ?? 0).ToString("C"))
-                            </td>
+                           <td class="text-center fw-semibold">
+   @((product?.Price ?? 0).ToString("C"))
+</td>
 
                             <td class="text-center">
                                 <form asp-controller="AddToCart"
@@ -94,8 +94,8 @@
                             </td>
 
                             <td class="text-center fw-bold text-success">
-                                @lineTotal.ToString("C")
-                            </td>
+    @(lineTotal.ToString("C"))
+</td>
 
                             <td class="text-center">
                                 <form asp-controller="AddToCart"
@@ -126,7 +126,7 @@
                         </td>
 
                         <td class="text-center fw-bold text-success">
-                            @Model.Sum(item => (item.Product?.Price ?? 0) * item.Quantity).ToString("C")
+@Model.Sum(item => (item.Product?.Price ?? 0) * item.Quantity).ToString("C")
                         </td>
 
                         <td></td>
