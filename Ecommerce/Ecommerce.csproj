@@ -31,6 +31,7 @@
     <PackageReference Include="Microsoft.Identity.Client" Version="4.92.0" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
 	  <PackageReference Include="Swashbuckle.AspNetCore" Version="11.0.1" />
+  <PackageReference Include="CloudinaryDotNet" Version="1.29.3" />
   </ItemGroup>
 
 </Project>
